@@ -1,0 +1,139 @@
+#CSV 데이터 읽기
+data <- read.csv(url, header=T)
+
+#헤더 부분 출력
+head(data)
+
+#히스토그램
+hist(score, main="Score", border="blue", lwd=2, col=1:9)
+
+## 예제1: 차트로 영업 실적 비교하기
+
+# 단순 파이 차트
+x <- c(9, 15, 20, 6)
+label <- c("영업 1팀", "영업 2팀", "영업 3팀", "영업 4팀")
+pie(x, labels=label, main="부서별 영업 실적")
+
+# 단순 바 차트
+height <- c(9, 15, 20, 6)
+name <- c("영업 1팀", "영업 2팀", "영업 3팀", "영업 4팀")
+barplot(height, names.arg=name, main="부서별 영업실 적", col=rainbow(length(height)), xlab="부서", ylab="영업 실적(억 원)")
+
+## 예제2: 애니메이션으로 카운트 다운
+
+# 문자 출력: 카운트 다운
+install.packages("animation")
+library(animation)
+
+ani.options(interval = 1)
+
+for (i in 10:0) {
+    plot.new()
+    rect(0, 0, 1, 1, col="yellow")
+    text(0.5, 0.5, i, cex=5, col=rgb(.2,.2,.2,.7))
+    ani.pause()
+}
+
+## 예제3: 워드 클라우드로 연설문 키워드 분석
+
+# 키워드와 빈도수에 대한 워드 클라우드 출력
+install.packages("wordcloud")
+install.packages("RColorBrewer")
+library(wordcloud)
+library(RColorBrewer)
+pal2 <- brewer.pal(8,"Dark2")
+x <- c("국민", "신한국사회", "민족")
+y <- c(5, 4, 3)
+wordcloud(x, y, colors=pal2)
+
+# 지역별 순이동에 따른 워드 클라우드
+install.packages("wordcloud")
+library(wordcloud)
+word<- c("인천광역시", "강화군", "옹진군")
+frequency <- c(651, 85, 61)
+wordcloud(word, frequency, colors="blue")
+
+# 단어들의 색 변환
+wordcloud(word, frequency, random.order=F, random.color=F, colors=rainbow(length(word)))
+
+# 다양한 단어 색 출력을 위한 팔레트 패키지의 활용
+install.packages("RColorBrewer")
+library(RColorBrewer)
+pal2 <- brewer.pal(8,"Dark2")
+word <- c("인천광역시", "강화군", "옹진군")
+frequency <- c(651, 85, 61)
+wordcloud(word, frequency, colors=pal2)
+
+# 연설문의 단어에 대한 워드 클라우드 만들기
+# install.packages("KoNLP") --> 한글을 처리하기 위한 패키지 설치
+install.packages("KoNLP")
+install.packages("RColorBrewer")
+install.packages("wordcloud")
+
+# 설치된 패키지들 로딩
+library(KoNLP)
+library(RColorBrewer)
+library(wordcloud)
+
+# 한글 '세종사전' 로딩하기
+useSejongDic()
+
+# 팔레트 생성하기
+pal2 <- brewer.pal(8,"Dark2")
+
+# 연설문 파일을 줄 단위로 읽기 위해서 대화상자를 띄움
+text <- readLines(file.choose())
+text
+
+# 연설문 파일의 각 행에서 명사만 추출한다. USE.NAMES=T로 설정하면 단어 결과 위에 본문의 각 행이 출력된다.
+noun <- sapply(text, extractNoun, USE.NAMES=F)
+
+# 각 행별로 추출된 명사를 확인한다.
+noun
+
+# 각 행별로 추출된 명사들을 벡터로 통합한다.
+noun2 <- unlist(noun)
+noun2
+
+# 단어별 빈도수를 계산한다(도수분포표)
+word_count <- table(noun2)
+word_count
+
+# 정렬된 단어들의 앞부분 10개반 우선 정렬하여 살펴본다.
+head(sort(word_count, decreasing=TRUE), 10)
+
+# 단어별 클라우드를 출력한다.
+wordcloud(names(word_count),freq=word_count,scale=c(6,0.3),min.freq=3, random.order=F,rot.per=.1,colors=pal2)
+
+# 단어 추가/삭제 및 두 글자 이상 단어의 빈도만 출력하기
+# 세종사전에 '정치'를 명사로 등록한다.
+mergeUserDic(data.frame(c("정치"), c("ncn")))
+
+# 파일의 각 행에서 명사만 추출한다.
+noun <- sapply(text, extractNoun, USE.NAMES=F)
+
+# 추출된 명사를 통합하낟.
+noun2 <- unlist(noun)
+
+# 불필요한 단어들을 삭제한다.
+noun2 <- gsub("여러분", "", noun2)
+noun2 <- gsub("우리", "", noun2)
+noun2 <- gsub("오늘", "", noun2)
+
+# 단어들을 필터링한다. 단어의 글자 수가 2 이상인 단어만 필터링하는 함수를 사용하여 noun2에서 두 글자 이상 단어를 추출한다.
+noun2 <- Filter(function(x){nchar(x) >= 2}, noun2)
+
+# 필터링된 단어의 빈도수를 계산한다.
+word_count <- table(noun2)
+wordcloud(names(word_count),freq=word_count,scale=c(6,0.3),min.freq=3, random.order=F,rot.per=.1,colors=pal2)
+
+# 출력 결과의 이미지 저장
+# 작업 폴더를 변경한다.
+setwd("/R")
+#savePlot('speech.png', type='png')
+
+#PNG 타입의 저장할 이미지 이름과 가로 및 세로의 크기를 지정
+png(filename="speech.png", width=480, height=480)
+
+# 이미지 저장을 종료한다.
+dev.off()
